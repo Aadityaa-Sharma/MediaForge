@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaForge | Unified Media Studio</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="shortcut icon" href="/static/images/favicon.png" type="image/x-icon">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">MEDIAFORGE</div>
+            <div class="nav-links">
+                <a href="#tools" class="nav-link active" data-section="tools">Studio</a>
+                <a href="#docs" class="nav-link" data-section="docs">Guide</a>
+                <a href="#about" class="nav-link" data-section="about">About</a>
+            </div>
+            <div class="nav-status">
+                <span class="status-dot"></span>
+                <span id="server-status">Engine Online</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <section class="hero" id="hero">
+            <h1 class="hero-title">
+                The Ultimate <br>
+                <span class="hero-title-accent">Media Powerhouse</span>
+            </h1>
+            <p class="hero-subtitle">
+                High-performance video conversion, multi-threaded downloads, and advanced media processing in one sleek,
+                unified interface.
+            </p>
+        </section>
+
+        <section class="tools-section" id="tools">
+            <div class="tool-selector">
+                <button class="tool-btn active" data-tool="youtube">
+                    <span>🎬</span> YouTube
+                </button>
+                <button class="tool-btn" data-tool="music">
+                    <span>🎵</span> Music
+                </button>
+                <button class="tool-btn" data-tool="ffmpeg">
+                    <span>⚙️</span> FFmpeg
+                </button>
+                <button class="tool-btn" data-tool="aria2">
+                    <span>⚡</span> Aria2
+                </button>
+            </div>
+
+
+            <div class="tool-panels-container">
+                <!-- YouTube Video Downloader -->
+                <div id="youtube-tool" class="tool-panel active">
+                    <h2 class="panel-title">YouTube Video Downloader</h2>
+                    <p class="panel-description">Download high-quality videos from YouTube. Supports single videos and
+                        playlists.</p>
+
+                    <form id="youtube-form" class="tool-form">
+                        <div class="form-field">
+                            <label class="field-label">Video URL</label>
+                            <input type="text" id="yt-url" class="field-input"
+                                placeholder="https://youtube.com/watch?v=..." required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label">Destination Folder</label>
+                            <div class="input-with-button">
+                                <input type="text" id="yt-output" class="field-input" placeholder="/path/to/downloads"
+                                    required>
+                                <button type="button" class="btn-browse" data-target="yt-output">Browse</button>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="field-label">Resolution</label>
+                                <select id="yt-quality" class="field-select">
+                                    <option value="best">Highest Available</option>
+                                    <option value="1080p">Full HD (1080p)</option>
+                                    <option value="720p">HD (720p)</option>
+                                    <option value="480p">Standard (480p)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Options</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" id="yt-audio"> Audio Only
+                                        (MP3)</label>
+                                    <label class="checkbox-label"><input type="checkbox" id="yt-playlist"> Download Full
+                                        Playlist</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">🎬 Download Video</button>
+                    </form>
+                    <div id="yt-progress" class="progress-container"></div>
+                </div>
+
+                <!-- Music Downloader Tool (Unified YouTube Music/Spotify) -->
+                <div id="music-tool" class="tool-panel">
+                    <h2 class="panel-title">Universal Music Downloader</h2>
+                    <p class="panel-description">Download music from YouTube Music or Spotify playlists as MP3. Smart
+                        fallback when Spotify fails.</p>
+
+
+                    <form id="music-form" class="tool-form">
+                        <div class="form-field">
+                            <label class="field-label">
+                                Music URL
+                                <span id="music-source-badge" class="source-badge" style="display:none"></span>
+                            </label>
+                            <input type="text" id="music-url" class="field-input"
+                                placeholder="YouTube, YT Music, or Spotify URL" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label">Destination Folder</label>
+                            <div class="input-with-button">
+                                <input type="text" id="music-output" class="field-input" placeholder="/path/to/music"
+                                    required>
+                                <button type="button" class="btn-browse" data-target="music-output">Browse</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">🎵 Download Music</button>
+                    </form>
+
+                    <!-- Fallback Confirmation Dialog -->
+                    <div id="music-fallback-dialog" class="fallback-dialog" style="display:none">
+                        <div class="fallback-header">
+                            <span>⚠️</span> Spotify download failed (rate limit)
+                        </div>
+                        <p>Do you want to download the same songs via YouTube instead?</p>
+                        <div id="fallback-track-preview" class="track-preview"></div>
+                        <div class="fallback-actions">
+                            <button id="fallback-confirm" class="btn-primary">✓ Yes, use YouTube</button>
+                            <button id="fallback-cancel" class="btn-secondary">✗ Cancel</button>
+                        </div>
+                    </div>
+
+                    <div id="music-progress" class="progress-container"></div>
+                </div>
+
+
+                <!-- FFmpeg Tool -->
+                <div id="ffmpeg-tool" class="tool-panel">
+                    <h2 class="panel-title">Advanced Processor</h2>
+                    <p class="panel-description">State-of-the-art video compression and conversion engine.</p>
+
+                    <form id="ffmpeg-form" class="tool-form">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="field-label">Task Type</label>
+                                <select id="ff-operation" class="field-select">
+                                    <option value="compress_video">Video Compression</option>
+                                    <option value="extract_audio">Audio Extraction</option>
+                                    <option value="compress_image">Image Optimization</option>
+                                    <option value="images_to_video">Sequence to Video</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Mode</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" id="ff-batch-mode"> Batch
+                                        Process Folder</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label">Input Source</label>
+                            <div class="input-with-button">
+                                <input type="text" id="ff-input" class="field-input" placeholder="/path/to/file.mp4"
+                                    required>
+                                <button type="button" class="btn-browse" data-target="ff-input">Browse</button>
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label">Output Destination</label>
+                            <div class="input-with-button">
+                                <input type="text" id="ff-output" class="field-input" placeholder="/path/to/output.mp4"
+                                    required>
+                                <button type="button" class="btn-browse" data-target="ff-output">Browse</button>
+                            </div>
+                        </div>
+                        <div class="form-grid" id="ff-options-video">
+                            <div class="form-field">
+                                <label class="field-label">Video Codec</label>
+                                <select id="ff-codec" class="field-select">
+                                    <option value="libx264">H.264 - Maximum Compatibility</option>
+                                    <option value="libx265">H.265 (HEVC) - Best Compression</option>
+                                    <option value="libvpx-vp9">VP9 - Google Standard</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Resolution Control</label>
+                                <select id="ff-resolution" class="field-select">
+                                    <option value="original">Original Dimensions</option>
+                                    <option value="1080p">1080p (Full HD)</option>
+                                    <option value="720p">720p (HD)</option>
+                                    <option value="480p">480p (SD)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Output Format</label>
+                                <select id="ff-video-format" class="field-select">
+                                    <option value="mp4">MP4 - Universal</option>
+                                    <option value="mov">MOV - Apple/Pro</option>
+                                    <option value="mkv">MKV - Open Standard</option>
+                                    <option value="webm">WebM - Web Optimized</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Compression Mode</label>
+                                <select id="ff-comp-mode" class="field-select">
+                                    <option value="crf">Quality First (CRF)</option>
+                                    <option value="target">Exact Size (Target MB)</option>
+                                </select>
+                            </div>
+                            <div class="form-field" id="ff-crf-container">
+                                <label class="field-label">Quality (CRF): <span id="crf-value">23</span></label>
+                                <input type="range" id="ff-crf" class="field-range" min="18" max="32" value="23">
+                            </div>
+                            <div class="form-field" id="ff-target-container" style="display:none">
+                                <label class="field-label">Target Size (MB)</label>
+                                <input type="number" id="ff-target" class="field-input" placeholder="e.g. 10" min="1">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Device Preset</label>
+                                <select id="ff-device-preset" class="field-select">
+                                    <option value="none">Manual Settings</option>
+                                    <option value="whatsapp">WhatsApp (15MB Limit)</option>
+                                    <option value="samsung">Samsung Gallery (1080p)</option>
+                                    <option value="iphone">iPhone / iOS Safe</option>
+                                    <option value="email">Email Attachment (25MB)</option>
+                                    <option value="web">Web-Optimized (FastStart)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Video Audio</label>
+                                <select id="ff-video-audio" class="field-select">
+                                    <option value="copy">Keep Original (Copy)</option>
+                                    <option value="aac_64k">AAC 64k (Small)</option>
+                                    <option value="aac_128k" selected>AAC 128k (Standard)</option>
+                                    <option value="aac_192k">AAC 192k (High)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Preset Speed</label>
+                                <select id="ff-preset" class="field-select">
+                                    <option value="fast">Turbo</option>
+                                    <option value="medium" selected>Balanced</option>
+                                    <option value="slow">Cinema</option>
+                                </select>
+                            </div>
+                            <div class="form-field" id="ff-fps-container" style="display:none">
+                                <label class="field-label">Frame Rate (FPS)</label>
+                                <input type="number" id="ff-fps" class="field-input" value="24" min="1" max="120">
+                            </div>
+                        </div>
+
+                        <div class="form-grid" id="ff-options-audio" style="display:none">
+                            <div class="form-field">
+                                <label class="field-label">Output Format</label>
+                                <select id="ff-audio-format" class="field-select">
+                                    <option value="mp3">MP3 (LAME)</option>
+                                    <option value="aac">AAC (Modern)</option>
+                                    <option value="opus">Opus (Streaming)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Audio Bitrate</label>
+                                <select id="ff-audio-bitrate" class="field-select">
+                                    <option value="64k">64 kbps (Small)</option>
+                                    <option value="128k" selected>128 kbps (Standard)</option>
+                                    <option value="192k">192 kbps (High)</option>
+                                    <option value="320k">320 kbps (Lossless-ish)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Channels</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" id="ff-audio-mono"> Mono
+                                        Mixdown</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-grid" id="ff-options-image" style="display: none;">
+                            <div class="form-field">
+                                <label class="field-label">Quality: <span id="image-quality-value">80</span>%</label>
+                                <input type="range" id="ff-image-quality" class="field-range" min="1" max="100"
+                                    value="80">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Output Format</label>
+                                <select id="ff-image-format" class="field-select">
+                                    <option value="same">Original Format</option>
+                                    <option value="webp">WebP (Smallest)</option>
+                                    <option value="jpg">JPG (Compatible)</option>
+                                    <option value="png">PNG (Lossless-ish)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Processing</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" id="ff-strip-metadata"> Strip
+                                        EXIF Data (Privacy Mode)</label>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Resize Width (px)</label>
+                                <input type="number" id="ff-img-width" class="field-input" placeholder="Original">
+                            </div>
+                        </div>
+
+                        <div id="ff-estimation" class="estimation-card" style="display:none">
+                            <div class="est-header">Engine Prediction</div>
+                            <div class="est-grid">
+                                <div class="est-item">
+                                    <span class="est-label">Current:</span>
+                                    <span id="est-current-size" class="est-value">0 MB</span>
+                                </div>
+                                <div class="est-item">
+                                    <span class="est-label">Expected:</span>
+                                    <span id="est-future-size" class="est-value">~0 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Execute Engine</button>
+                    </form>
+                    <div id="ff-progress" class="progress-container"></div>
+                </div>
+
+                <!-- Aria2 Tool -->
+                <div id="aria2-tool" class="tool-panel">
+                    <h2 class="panel-title">Warp Downloader</h2>
+                    <p class="panel-description">Multi-threaded download engine for extreme performance.</p>
+                    <form id="aria2-form" class="tool-form">
+                        <div class="form-field">
+                            <label class="field-label">Direct URL</label>
+                            <input type="text" id="ar-url" class="field-input" placeholder="https://..." required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label">Download Directory</label>
+                            <div class="input-with-button">
+                                <input type="text" id="ar-output" class="field-input" placeholder="/path/to/save"
+                                    required>
+                                <button type="button" class="btn-browse" data-target="ar-output">Browse</button>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="field-label">Custom Filename</label>
+                                <input type="text" id="ar-filename" class="field-input" placeholder="Optional">
+                            </div>
+                            <div class="form-field">
+                                <label class="field-label">Parallel Streams</label>
+                                <input type="number" id="ar-connections" class="field-input" value="8" min="1" max="16">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Engage Warp</button>
+                    </form>
+                    <div id="ar-progress" class="progress-container"></div>
+                </div>
+
+                <!-- Spotify Tool -->
+                <div id="spotify-tool" class="tool-panel">
+                    <h2 class="panel-title">Audio Studio</h2>
+                    <p class="panel-description">Download high-fidelity Spotify tracks and playlists.</p>
+                    <form id="spotify-form" class="tool-form">
+                        <div class="form-field">
+                            <label class="field-label">Spotify Link</label>
+                            <input type="text" id="sp-url" class="field-input"
+                                placeholder="https://open.spotify.com/..." required>
+                        </div>
+                        <div class="form-field">
+                            <label class="field-label">Vault Path</label>
+                            <div class="input-with-button">
+                                <input type="text" id="sp-output" class="field-input" placeholder="/path/to/save"
+                                    required>
+                                <button type="button" class="btn-browse" data-target="sp-output">Browse</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Sync Audio</button>
+                    </form>
+                    <div id="sp-progress" class="progress-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guide & About Sections -->
+        <section id="docs" class="info-section" style="display:none;">
+            <div class="info-header">
+                <h1 class="info-title">Operations <span class="text-gradient">Guide</span></h1>
+                <p class="info-subtitle">Master the tools of the forge with our comprehensive operational overview.</p>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🎬 Media Extraction</h3>
+                    <p>Leverage the power of yt-dlp to pull high-fidelity content from virtually any source.</p>
+                    <ul>
+                        <li>Supports 4K/8K Video Streams</li>
+                        <li>Dynamic Playlist Processing</li>
+                        <li>High-bitrate Audio Extraction</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>⚙️ Core Processing</h3>
+                    <p>The FFmpeg engine provides professional-grade compression and conversion capabilities.</p>
+                    <ul>
+                        <li>Advanced H.265/HEVC Support</li>
+                        <li>Intelligent Image Optimization</li>
+                        <li>Frame-accurate Sequence Handling</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>⚡ Warp Acceleration</h3>
+                    <p>Aria2c integration enables multi-threaded downloads for maximum bandwidth utilization.</p>
+                    <ul>
+                        <li>Simultaneous Connection Tuning</li>
+                        <li>Persistent Session Recovery</li>
+                        <li>Lightweight Resource Footprint</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>🎵 Audio Vault</h3>
+                    <p>Sync your Spotify library locally with structured metadata and album art.</p>
+                    <ul>
+                        <li>Full Album & Playlist Sync</li>
+                        <li>Automatic Tagging & Meta</li>
+                        <li>High-quality MP3 Encoding</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="info-section" style="display:none;">
+            <div class="info-header">
+                <h1 class="info-title">The <span class="text-gradient">Forge</span></h1>
+                <p class="info-subtitle">A pursuit of precision in a scattered digital landscape.</p>
+            </div>
+
+            <div class="brand-story">
+                <p>
+                    <strong style="color: var(--text-main);">MediaForge</strong> was born from a simple realization: the
+                    tools we use to process our digital lives should be as refined as the content they create. In an era
+                    of bloated, ad-ridden web converters, the Forge stands as a local powerhouse.
+                </p>
+                <p>
+                    Built on the robust foundations of <span class="text-gradient">FastAPI</span> and <span
+                        class="text-gradient">Socket.IO</span>, the Forge orchestrates a suite of industry-standard
+                    tools—FFmpeg, yt-dlp, and Aria2c—into a single, high-performance interface.
+                </p>
+                <p>
+                    Our mission is to provide creators and power users with a "Media Studio" that feels premium, looks
+                    professional, and performs without compromise. No cloud limits, no data harvesting—just pure
+                    processing power on your terms.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- File Browser Modal -->
+    <div id="file-browser-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Directory</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="browser-path" class="field-input" style="margin-bottom:1rem" readonly>
+                <div id="file-list" class="file-list" style="max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-browse" id="browser-cancel">Cancel</button>
+                <button class="btn-primary" id="browser-select" style="margin:0">Select Folder</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

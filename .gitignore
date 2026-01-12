@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# MediaForge Specific
+downloads/*
+uploads/*
+temp/*
+backend/logs/*.log
+!downloads/.gitkeep
+!uploads/.gitkeep
+!temp/.gitkeep
+
+# System
+.DS_Store
+Thumbs.db
+
+# Binaries (if any local)
+tools/*.exe
+tools/*.zip
+tools/*.tar.gz
